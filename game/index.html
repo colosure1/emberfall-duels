@@ -2,160 +2,272 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Emberfall Duels</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emberfall Duels — Roguelite Card Campaign</title>
 <style>
-  body{margin:0;font-family:Georgia,serif;background:radial-gradient(circle at 50% 30%,#3a1c4d,#14081f 75%);color:#ffe9c9;min-height:100vh}
-  #app{max-width:980px;margin:0 auto;padding:18px;text-align:center}
-  h1{font-size:52px;margin:30px 0 6px;color:#ffb347;text-shadow:0 0 24px #ff6b35}
-  .sub{opacity:.85;margin-bottom:24px}
-  button{background:#ff6b35;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:18px;cursor:pointer;font-family:inherit}
-  button:hover{background:#ff8c42} button:disabled{background:#665;cursor:default}
-  .bar{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:1px solid #6b4a8a;border-radius:14px;padding:10px 18px;margin:10px 0;font-size:20px}
-  .hp{color:#ff7b7b;font-weight:bold}.energy{color:#ffd93d;font-weight:bold}.shield{color:#7bd3ff;font-weight:bold}
-  .hand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:190px;margin:14px 0}
-  .card{width:132px;height:184px;border-radius:14px;padding:10px;box-sizing:border-box;cursor:pointer;transition:transform .15s;border:2px solid rgba(255,255,255,.35);text-align:left;position:relative}
-  .card:hover{transform:translateY(-10px) scale(1.04)}
-  .card.unaffordable{opacity:.45;cursor:default}.card.unaffordable:hover{transform:none}
-  .card .cost{position:absolute;top:6px;right:10px;background:#ffd93d;color:#333;border-radius:50%;width:28px;height:28px;line-height:28px;text-align:center;font-weight:bold}
-  .card .icon{font-size:40px}.card .name{font-weight:bold;font-size:17px;margin:6px 0}
-  .card .text{font-size:13px;line-height:1.35}
-  .attack{background:linear-gradient(160deg,#8e2a2a,#4d1010)}
-  .guard{background:linear-gradient(160deg,#24507e,#0e2438)}
-  .magic{background:linear-gradient(160deg,#5b2a86,#2a0e45)}
-  .heal{background:linear-gradient(160deg,#2a7a4b,#0e3a22)}
-  .back{background:repeating-linear-gradient(45deg,#4d2a6b,#4d2a6b 10px,#3a1c4d 10px,#3a1c4d 20px);cursor:default}
-  .back:hover{transform:none}
-  #log{min-height:52px;font-style:italic;opacity:.92}
-  .big{font-size:64px;margin:60px 0 10px}
-  .keys{opacity:.7;font-size:14px;margin-top:14px}
+:root{--gold:#ffb347;--ember:#ff6b35;--ink:#ffe9c9;--panel:rgba(30,14,48,.82);--line:#7a52a0}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);min-height:100vh;overflow-x:hidden;background:#12061d}
+#bg{position:fixed;inset:0;z-index:0}
+#app{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:14px 16px 28px;text-align:center}
+h1{font-size:56px;margin:26px 0 4px;color:var(--gold);text-shadow:0 0 28px var(--ember),0 3px 0 #7a2c00;letter-spacing:1px}
+.sub{opacity:.92;margin:8px auto 18px;line-height:1.55;max-width:760px}
+button{background:linear-gradient(180deg,#ff8c42,#e64f1e);color:#fff;border:2px solid #ffd0a0;border-radius:12px;padding:12px 28px;font-size:18px;cursor:pointer;font-family:inherit;box-shadow:0 4px 18px rgba(255,107,53,.45);transition:transform .12s}
+button:hover{transform:translateY(-2px) scale(1.03)}button:disabled{filter:grayscale(.7);cursor:default;transform:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 16px;margin:8px 0;font-size:19px;backdrop-filter:blur(3px)}
+.hpbar{flex:1;min-width:140px;height:14px;background:#33102a;border-radius:8px;overflow:hidden;border:1px solid #8a4a6b}
+.hpfill{height:100%;background:linear-gradient(90deg,#ff3b5c,#ff8c42);transition:width .5s}
+.hp{color:#ff9a9a;font-weight:bold}.energy{color:#ffd93d;font-weight:bold}.shield{color:#7bd3ff;font-weight:bold}
+.status{font-size:15px;background:rgba(255,255,255,.1);border-radius:20px;padding:2px 10px}
+.hand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:196px;margin:12px 0;perspective:800px}
+@keyframes deal{from{transform:translateY(46px) rotateX(55deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 6px rgba(255,180,71,.35)}50%{box-shadow:0 0 20px rgba(255,180,71,.95)}}
+.card{width:138px;height:192px;border-radius:15px;padding:10px;cursor:pointer;transition:transform .16s;text-align:left;position:relative;border:2px solid rgba(255,255,255,.4);animation:deal .45s both;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 45%)}
+.card:hover{transform:translateY(-14px) scale(1.06) rotate(-1deg);z-index:3}
+.card.rare{border-color:#ffd93d;animation:deal .45s both,glow 1.8s infinite}
+.card.unaffordable{opacity:.42;cursor:default}.card.unaffordable:hover{transform:none}
+.card .cost{position:absolute;top:6px;right:8px;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd93d);color:#333;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-weight:bold;z-index:2}
+.card .icon{font-size:42px;text-shadow:0 3px 8px rgba(0,0,0,.6)}
+.card .name{font-weight:bold;font-size:16px;margin:5px 0}
+.card .text{font-size:13px;line-height:1.4}
+.card .rarity{position:absolute;bottom:7px;left:10px;font-size:11px;letter-spacing:2px;opacity:.85}
+.card .key{position:absolute;bottom:7px;right:10px;font-size:12px;background:rgba(0,0,0,.4);border-radius:5px;padding:1px 6px}
+.attack{background:linear-gradient(160deg,#a83232,#4d1010)}
+.guard{background:linear-gradient(160deg,#2a5f96,#0e2438)}
+.magic{background:linear-gradient(160deg,#6d35a0,#2a0e45)}
+.heal{background:linear-gradient(160deg,#31935c,#0e3a22)}
+.curse{background:linear-gradient(160deg,#7a2a5e,#330e28)}
+.back{background:repeating-linear-gradient(45deg,#4d2a6b,#4d2a6b 10px,#2c1544 10px,#2c1544 20px);cursor:default;width:92px;height:128px}
+.back:hover{transform:none}
+#log{min-height:54px;font-style:italic;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.45}
+.big{font-size:64px;margin:52px 0 10px;text-shadow:0 0 30px var(--ember)}
+.keys{opacity:.75;font-size:14px;margin-top:14px;line-height:1.6}
+.avatar{font-size:54px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6));display:inline-block}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .35s}
+.float{position:fixed;z-index:5;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 2px 8px #000;animation:rise 1.1s forwards}
+@keyframes rise{to{transform:translateY(-84px);opacity:0}}
+.draft{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.relics{font-size:16px;margin:6px 0}
+.intent{color:#ffb3b3;font-weight:bold}
+.progress{letter-spacing:4px;font-size:20px}
+.tutorial{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;text-align:left;max-width:720px;margin:16px auto;line-height:1.65}
 </style>
 </head>
 <body>
+<canvas id="bg"></canvas>
 <div id="app"></div>
 <script>
 "use strict";
-// Emberfall Duels: an original turn-based card duel. Spend energy to play
-// cards from your hand; first duelist to bring the other to 0 HP wins.
-const DECK = [
-  {name:"Ember Slash", icon:"🔥", kind:"attack", cost:1, dmg:6, text:"Deal 6 damage."},
-  {name:"Ember Slash", icon:"🔥", kind:"attack", cost:1, dmg:6, text:"Deal 6 damage."},
-  {name:"Flame Arc", icon:"☄️", kind:"attack", cost:2, dmg:11, text:"Deal 11 damage."},
-  {name:"Pyre Bolt", icon:"💥", kind:"attack", cost:3, dmg:17, text:"Deal 17 damage."},
-  {name:"Ashen Guard", icon:"🛡️", kind:"guard", cost:1, shield:8, text:"Gain 8 shield."},
-  {name:"Ashen Guard", icon:"🛡️", kind:"guard", cost:1, shield:8, text:"Gain 8 shield."},
-  {name:"Stone Ward", icon:"🧱", kind:"guard", cost:2, shield:15, text:"Gain 15 shield."},
-  {name:"Kindle", icon:"✨", kind:"magic", cost:0, draw:2, text:"Draw 2 cards."},
-  {name:"Second Wind", icon:"🌿", kind:"heal", cost:2, heal:10, text:"Restore 10 HP."},
-  {name:"Spark Jab", icon:"⚡", kind:"attack", cost:0, dmg:3, text:"Deal 3 damage."},
-  {name:"Spark Jab", icon:"⚡", kind:"attack", cost:0, dmg:3, text:"Deal 3 damage."},
-  {name:"Mirror Veil", icon:"🪞", kind:"guard", cost:2, shield:9, draw:1, text:"Gain 9 shield. Draw 1."},
-  {name:"Cinder Rain", icon:"🌋", kind:"attack", cost:2, dmg:8, draw:1, text:"Deal 8 damage. Draw 1."},
-  {name:"Ember Heart", icon:"❤️", kind:"heal", cost:1, heal:5, draw:1, text:"Restore 5 HP. Draw 1."},
-  {name:"Flame Arc", icon:"☄️", kind:"attack", cost:2, dmg:11, text:"Deal 11 damage."},
-  {name:"Ashen Guard", icon:"🛡️", kind:"guard", cost:1, shield:8, text:"Gain 8 shield."},
+// Emberfall Duels: original roguelite card campaign. Beat 3 duelists in a
+// row, draft a new card after each victory, manage burn/freeze/combos.
+const BASE_DECK=[
+ {name:"Ember Slash",icon:"🔥",kind:"attack",cost:1,dmg:6,text:"Deal 6 damage."},
+ {name:"Ember Slash",icon:"🔥",kind:"attack",cost:1,dmg:6,text:"Deal 6 damage."},
+ {name:"Flame Arc",icon:"☄️",kind:"attack",cost:2,dmg:11,text:"Deal 11 damage."},
+ {name:"Ashen Guard",icon:"🛡️",kind:"guard",cost:1,shield:8,text:"Gain 8 shield."},
+ {name:"Ashen Guard",icon:"🛡️",kind:"guard",cost:1,shield:8,text:"Gain 8 shield."},
+ {name:"Kindle",icon:"✨",kind:"magic",cost:0,draw:2,text:"Draw 2 cards."},
+ {name:"Spark Jab",icon:"⚡",kind:"attack",cost:0,dmg:3,text:"Deal 3 damage."},
+ {name:"Spark Jab",icon:"⚡",kind:"attack",cost:0,dmg:3,text:"Deal 3 damage."},
+ {name:"Ember Heart",icon:"❤️",kind:"heal",cost:1,heal:5,draw:1,text:"Restore 5 HP. Draw 1."},
+ {name:"Cinder Rain",icon:"🌋",kind:"attack",cost:2,dmg:8,draw:1,text:"Deal 8 damage. Draw 1."},
 ];
-const app = document.getElementById("app");
-let S = null;
+const DRAFT_POOL=[
+ {name:"Pyre Bolt",icon:"💥",kind:"attack",cost:3,dmg:18,rare:1,text:"Deal 18 damage."},
+ {name:"Stone Ward",icon:"🧱",kind:"guard",cost:2,shield:16,text:"Gain 16 shield."},
+ {name:"Second Wind",icon:"🌿",kind:"heal",cost:2,heal:12,text:"Restore 12 HP."},
+ {name:"Mirror Veil",icon:"🪞",kind:"guard",cost:2,shield:9,draw:1,text:"Gain 9 shield. Draw 1."},
+ {name:"Ignite",icon:"🕯️",kind:"curse",cost:1,burn:3,text:"Apply 3 Burn (damage each turn)."},
+ {name:"Frostbite",icon:"❄️",kind:"curse",cost:1,dmg:4,freeze:1,text:"Deal 4. Freeze: foe loses 1 energy."},
+ {name:"Phoenix Rebirth",icon:"🦅",kind:"heal",cost:3,heal:16,draw:2,rare:1,text:"Restore 16 HP. Draw 2."},
+ {name:"Meteor Fall",icon:"🌠",kind:"attack",cost:3,dmg:14,burn:2,rare:1,text:"Deal 14. Apply 2 Burn."},
+ {name:"War Drum",icon:"🥁",kind:"magic",cost:1,energy:2,text:"Gain 2 energy this turn."},
+ {name:"Vampire Fang",icon:"🧛",kind:"attack",cost:2,dmg:9,heal:4,text:"Deal 9. Restore 4 HP."},
+ {name:"Aegis Nova",icon:"🌟",kind:"guard",cost:3,shield:22,rare:1,text:"Gain 22 shield."},
+ {name:"Wildfire",icon:"🔆",kind:"curse",cost:2,burn:5,text:"Apply 5 Burn."},
+];
+const FOES=[
+ {name:"Pyra, Ember Witch",avatar:"🧙‍♀️",hp:40,aggro:.55,quote:"Pyra smiles across the table."},
+ {name:"Korvath, Ash Knight",avatar:"♞",hp:52,aggro:.7,quote:"Korvath raises a shield of ash."},
+ {name:"The Emberfall Dragon",avatar:"🐉",hp:68,aggro:.85,quote:"The Dragon wakes. Its second phase burns hotter!",boss:true},
+];
+const app=document.getElementById("app");
+let S=null,audioCtx=null;
+function sound(freq,dur=.12,type="sine"){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch(e){}}
 function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function duelist(name){return{name,hp:40,maxHp:40,shield:0,energy:3,deck:shuffled(DECK),hand:[],discard:[]};}
+function duelist(name,hp,deck){return{name,hp,maxHp:hp,shield:0,energy:3,burn:0,freeze:0,deck:shuffled(deck),hand:[],discard:[]};}
 function draw(d,n){for(let i=0;i<n;i++){if(!d.deck.length){d.deck=shuffled(d.discard);d.discard=[];}if(d.deck.length&&d.hand.length<8)d.hand.push(d.deck.pop());}}
-function newGame(){S={me:duelist("You"),foe:duelist("Pyra, Ember Witch"),turn:1,combo:0,bestCombo:0,log:"Pyra smiles across the table. Your move.",over:null};draw(S.me,5);draw(S.foe,5);render();}
-function hurt(d,amount){const blocked=Math.min(d.shield,amount);d.shield-=blocked;d.hp=Math.max(0,d.hp-(amount-blocked));return amount-blocked;}
+function startCampaign(){S={stage:0,myDeck:BASE_DECK.slice(),relics:[],wins:0};startDuel();}
+function startDuel(){
+  const f=FOES[S.stage];
+  const foeDeck=BASE_DECK.concat(DRAFT_POOL.slice(0,2+S.stage*2));
+  S.me=duelist("You",44,S.myDeck);S.foe=duelist(f.name,f.hp,foeDeck);
+  S.avatar=f.avatar;S.boss=!!f.boss;S.phase=1;S.turn=1;S.combo=0;S.bestCombo=0;S.over=null;S.draft=null;
+  S.log=f.quote+" Your move.";draw(S.me,5);draw(S.foe,5);render();
+}
+function floatText(txt,color,x){const el=document.createElement("div");el.className="float";el.textContent=txt;el.style.color=color;el.style.left=(x||innerWidth/2-30)+"px";el.style.top="240px";document.body.appendChild(el);setTimeout(()=>el.remove(),1150);}
+function hurt(d,amount){
+  const blocked=Math.min(d.shield,amount);d.shield-=blocked;
+  const dealt=amount-blocked;d.hp=Math.max(0,d.hp-dealt);
+  if(dealt>0)floatText("-"+dealt+" HP","#ff7b7b",d===S.foe?innerWidth/2+90:innerWidth/2-150);
+  return dealt;
+}
 function applyCard(who,card){
-  const foe = who===S.me?S.foe:S.me; const notes=[];
-  if(card.dmg)notes.push(`deals ${hurt(foe,card.dmg)} damage`);
-  if(card.shield){who.shield+=card.shield;notes.push(`gains ${card.shield} shield`);}
-  if(card.heal){who.hp=Math.min(who.maxHp,who.hp+card.heal);notes.push(`restores ${card.heal} HP`);}
-  if(card.draw){draw(who,card.draw);notes.push(`draws ${card.draw}`);}
+  const foe=who===S.me?S.foe:S.me,notes=[];
+  if(card.dmg)notes.push("deals "+hurt(foe,card.dmg)+" damage");
+  if(card.shield){who.shield+=card.shield;notes.push("gains "+card.shield+" shield");floatText("+"+card.shield+" 🛡️","#7bd3ff");}
+  if(card.heal){who.hp=Math.min(who.maxHp,who.hp+card.heal);notes.push("restores "+card.heal+" HP");floatText("+"+card.heal+" ❤️","#8dff9a");}
+  if(card.burn){foe.burn+=card.burn;notes.push("applies "+card.burn+" Burn 🔥");}
+  if(card.freeze){foe.freeze+=card.freeze;notes.push("freezes ❄️ (foe -"+card.freeze+" energy)");}
+  if(card.energy){who.energy+=card.energy;notes.push("gains "+card.energy+" energy");}
+  if(card.draw){draw(who,card.draw);notes.push("draws "+card.draw);}
   return notes.join(", ");
 }
-function checkOver(){if(S.foe.hp<=0)S.over="win";else if(S.me.hp<=0)S.over="lose";}
+function checkOver(){
+  if(S.boss&&S.phase===1&&S.foe.hp>0&&S.foe.hp<=S.foe.maxHp/2){
+    S.phase=2;S.foe.burn=0;S.me.burn+=2;S.log+=" 🐉 PHASE 2: the Dragon ignites you (2 Burn) and attacks harder!";
+    sound(110,.4,"sawtooth");return;
+  }
+  if(S.foe.hp<=0){S.wins++;S.over=S.stage>=FOES.length-1?"champion":"draft";}
+  else if(S.me.hp<=0)S.over="lose";
+}
 function playCard(i){
-  if(S.over)return; const card=S.me.hand[i];
-  if(card.cost>S.me.energy)return;
-  S.me.energy-=card.cost; S.me.hand.splice(i,1); S.me.discard.push(card);
-  S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
+  if(!S||S.over)return;const card=S.me.hand[i];
+  if(!card||card.cost>S.me.energy)return;
+  S.me.energy-=card.cost;S.me.hand.splice(i,1);S.me.discard.push(card);
+  S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);
   let bonus="";
-  if(S.combo>=3&&card.dmg){const extra=hurt(S.foe,2);bonus=` Combo x${S.combo}: +${extra} ember damage!`;}
-  S.log=`You play ${card.name}: ${applyCard(S.me,card)}.${bonus}`;
-  checkOver(); render();
+  if(S.combo>=3&&card.dmg){bonus=" Combo x"+S.combo+": +"+hurt(S.foe,2+S.combo-3)+" ember damage!";}
+  sound(card.dmg?220:440,.14,card.dmg?"square":"sine");
+  S.log="You play "+card.name+": "+applyCard(S.me,card)+"."+bonus;
+  checkOver();render();
+}
+function tickStatus(d,label){
+  let msg="";
+  if(d.burn>0){msg+=" "+label+" burns for "+hurt(d,d.burn)+".";d.burn=Math.max(0,d.burn-1);}
+  return msg;
 }
 function aiTurn(){
-  const foe=S.foe; foe.energy=3; foe.shield=0; draw(foe,1);
-  let guard=0;
-  while(guard++<10){
+  const foe=S.foe;foe.shield=0;
+  foe.energy=Math.max(0,3+(S.phase===2?1:0)-foe.freeze);foe.freeze=0;
+  S.log+=tickStatus(foe,"Pyra's side");checkOver();if(S.over)return;
+  draw(foe,1);let guard=0;const played=[];
+  while(guard++<12){
     const playable=foe.hand.filter(c=>c.cost<=foe.energy);
     if(!playable.length)break;
-    playable.sort((a,b)=>((b.dmg||0)+(b.heal&&foe.hp<18?9:0))-((a.dmg||0)+(a.heal&&foe.hp<18?9:0)));
+    const score=c=>(c.dmg||0)*FOES[S.stage].aggro+(c.heal&&foe.hp<20?10:0)+(c.shield||0)*.45+(c.burn||0)*2+(c.draw||0)*2;
+    playable.sort((a,b)=>score(b)-score(a));
     const card=playable[0];
-    foe.energy-=card.cost; foe.hand.splice(foe.hand.indexOf(card),1); foe.discard.push(card);
-    S.log=`Pyra plays ${card.name}: ${applyCard(foe,card)}.`;
-    checkOver(); if(S.over)break;
+    foe.energy-=card.cost;foe.hand.splice(foe.hand.indexOf(card),1);foe.discard.push(card);
+    played.push(card.name+": "+applyCard(foe,card));
+    checkOver();if(S.over)break;
   }
+  if(played.length)S.log+=" "+foe.name.split(",")[0]+" plays "+played.join("; ")+".";
 }
 function endTurn(){
-  if(S.over)return;
-  S.combo=0;
-  S.me.discard.push(...S.me.hand); S.me.hand=[];
+  if(!S||S.over)return;
+  S.combo=0;S.me.discard.push(...S.me.hand);S.me.hand=[];
   aiTurn();
-  if(!S.over){S.turn++;S.me.energy=3;S.me.shield=0;draw(S.me,5);S.log+=" Your turn.";}
+  if(!S.over){
+    S.turn++;S.me.shield=0;S.me.energy=Math.max(0,3+(S.turn>=5?1:0)-S.me.freeze);S.me.freeze=0;
+    S.log+=tickStatus(S.me,"You");checkOver();
+    if(!S.over){draw(S.me,5);S.log+=" Your turn.";}
+  }
   render();
 }
-function cardHtml(card,i,faceUp){
-  if(!faceUp)return `<div class="card back"></div>`;
-  const afford = i>=0 && card.cost<=S.me.energy && !S.over;
-  return `<div class="card ${card.kind} ${i>=0&&!afford?"unaffordable":""}" ${i>=0?`onclick="playCard(${i})"`:""}>
-    <div class="cost">${card.cost}</div><div class="icon">${card.icon}</div>
-    <div class="name">${card.name}</div><div class="text">${card.text}</div></div>`;
+function pickDraft(i){
+  S.myDeck.push(S.draft[i]);S.relics.push(S.draft[i].icon+" "+S.draft[i].name);
+  S.stage++;sound(660,.25);startDuel();
+}
+function cardHtml(card,i){
+  const afford=i>=0&&card.cost<=S.me.energy&&!S.over;
+  return `<div class="card ${card.kind} ${card.rare?"rare":""} ${i>=0&&!afford?"unaffordable":""}" style="animation-delay:${Math.max(i,0)*0.06}s" ${i>=0?`onclick="playCard(${i})"`:""}>
+   <div class="cost">${card.cost}</div><div class="icon">${card.icon}</div>
+   <div class="name">${card.name}</div><div class="text">${card.text}</div>
+   <div class="rarity">${card.rare?"★ RARE":"COMMON"}</div>${i>=0?`<div class="key">${i+1}</div>`:""}</div>`;
+}
+function statusHtml(d){
+  let s="";if(d.burn)s+=`<span class="status">🔥 Burn ${d.burn}</span>`;
+  if(d.freeze)s+=`<span class="status">❄️ Frozen</span>`;return s;
 }
 function barHtml(d,label){
-  return `<div class="bar"><span>${label}</span>
-    <span class="hp">❤️ ${d.hp}/${d.maxHp}</span>
-    <span class="shield">🛡️ ${d.shield}</span>
-    <span class="energy">⚡ ${d.energy}</span>
-    <span>🂠 ${d.deck.length}</span></div>`;
+  const pct=Math.round(100*d.hp/d.maxHp);
+  return `<div class="bar"><span>${label}</span><div class="hpbar"><div class="hpfill" style="width:${pct}%"></div></div>
+   <span class="hp">❤️ ${d.hp}/${d.maxHp}</span><span class="shield">🛡️ ${d.shield}</span>
+   <span class="energy">⚡ ${d.energy}</span><span>🂠 ${d.deck.length}</span>${statusHtml(d)}</div>`;
 }
 function render(){
   if(!S){
     app.innerHTML=`<h1>🔥 Emberfall Duels 🔥</h1>
-      <div class="sub">An original card duel against Pyra, the Ember Witch.<br>
-      Spend ⚡ energy to play cards. Shield absorbs damage. First to 0 HP loses.</div>
-      <button onclick="newGame()">▶ Start Duel</button>
-      <div class="keys">Mouse: click a card to play it · Keyboard: 1–8 play a card, Enter ends turn</div>`;
+    <div class="sub">A roguelite card campaign: defeat <b>Pyra</b>, <b>Korvath</b>, then the <b>Emberfall Dragon</b>.<br>
+    Draft a new card after every victory. Master Burn, Freeze, shields and combos.</div>
+    <button onclick="startCampaign()">▶ Start Campaign</button>
+    <div class="tutorial"><b>How to play</b><br>
+    ⚡ Energy refills each turn (4 from turn 5). Click a card or press 1–8.<br>
+    🛡️ Shield absorbs damage, then fades at your next turn. 🔥 Burn ticks every turn. ❄️ Freeze steals energy.<br>
+    ✨ Play 3+ cards in one turn for combo ember damage. Enter ends your turn.</div>
+    <div class="keys">Mouse + keyboard · sound on · no downloads, runs offline</div>`;
+    return;
+  }
+  if(S.over==="draft"){
+    if(!S.draft)S.draft=shuffled(DRAFT_POOL).slice(0,3);
+    app.innerHTML=`<div class="big">🏆 Victory!</div>
+    <div class="progress">${"●".repeat(S.wins)}${"○".repeat(FOES.length-S.wins)}</div>
+    <div class="sub">${S.foe.name} is defeated. Draft one card into your deck for the next duel:</div>
+    <div class="draft">${S.draft.map((c,i)=>`<div onclick="pickDraft(${i})">${cardHtml(c,-1)}</div>`).join("")}</div>
+    <div class="keys">Click a card to draft it · Your HP refills for the next duel</div>`;
     return;
   }
   if(S.over){
-    app.innerHTML=`<div class="big">${S.over==="win"?"🏆 Victory!":"💀 Defeat"}</div>
-      <div class="sub">${S.over==="win"?"Pyra's embers fade. The table is yours.":"Your embers fade... Pyra keeps the table."}
-      <br>Turns played: ${S.turn} · Your HP: ${S.me.hp} · Pyra's HP: ${S.foe.hp}</div>
-      <button onclick="newGame()">↻ Duel Again</button>`;
+    const win=S.over==="champion";
+    app.innerHTML=`<div class="big">${win?"👑 CHAMPION!":"💀 Defeat"}</div>
+    <div class="sub">${win?"The Emberfall Dragon falls. The table, the tower and the legend are yours.":"Your embers fade at stage "+(S.stage+1)+"... draft smarter and duel again."}
+    <br>Duels won: ${S.wins}/${FOES.length} · Best combo: x${S.bestCombo} · Deck size: ${S.myDeck.length}</div>
+    <div class="relics">${S.relics.length?"Drafted: "+S.relics.join(" · "):""}</div>
+    <button onclick="startCampaign()">↻ New Campaign</button>`;
     return;
   }
+  const intent=S.foe.hand.some(c=>c.dmg>=10)?"⚠️ Intent: heavy attack brewing":S.foe.hp<18?"⚠️ Intent: desperate, may heal":"Intent: watching your hand";
   app.innerHTML=`
-    ${barHtml(S.foe,"🧙 Pyra, Ember Witch")}
-    <div class="hand">${S.foe.hand.map(c=>cardHtml(c,-1,false)).join("")}</div>
-    <div id="log">Turn ${S.turn} · Combo x${S.combo} (3+ cards: +2 ember damage) — ${S.log}</div>
-    <div class="hand">${S.me.hand.map((c,i)=>cardHtml(c,i,true)).join("")}</div>
-    ${barHtml(S.me,"🃏 You")}
-    <button onclick="endTurn()">End Turn ⏭</button>
-    <div class="keys">Click a card (or press 1–8) to play it · Enter = end turn</div>`;
+   <div class="progress">${"●".repeat(S.wins)}${"○".repeat(FOES.length-S.wins)} <span style="letter-spacing:0;font-size:16px">Stage ${S.stage+1}/${FOES.length}${S.phase===2?" · BOSS PHASE 2":""}</span></div>
+   <div><span class="avatar">${S.avatar}</span></div>
+   ${barHtml(S.foe,S.foe.name)}
+   <div class="hand" style="min-height:140px">${S.foe.hand.map(()=>`<div class="card back"></div>`).join("")}</div>
+   <div id="log">Turn ${S.turn} · Combo x${S.combo} · <span class="intent">${intent}</span><br>${S.log}</div>
+   <div class="hand">${S.me.hand.map((c,i)=>cardHtml(c,i)).join("")}</div>
+   ${barHtml(S.me,"🃏 You")}
+   <button onclick="endTurn()">End Turn ⏭</button>
+   <div class="keys">Click a card (or 1–8) · Enter = end turn · 3+ cards = combo damage</div>`;
 }
 document.addEventListener("keydown",e=>{
-  if(!S){if(e.key==="Enter")newGame();return;}
-  if(S.over){if(e.key==="Enter")newGame();return;}
+  if(!S){if(e.key==="Enter")startCampaign();return;}
+  if(S.over){if(e.key==="Enter"&&S.over!=="draft")startCampaign();return;}
   if(e.key==="Enter")endTurn();
   const n=parseInt(e.key,10);
   if(n>=1&&n<=S.me.hand.length)playCard(n-1);
 });
-const shot = new URLSearchParams(location.search).get("shot");
-if (shot === "game" || shot === "win" || shot === "lose") {
-  newGame();
-  if (shot === "game") { playCard(0); }
-  if (shot === "win") { S.foe.hp = 0; S.over = "win"; render(); }
-  if (shot === "lose") { S.me.hp = 0; S.over = "lose"; render(); }
-} else {
-  render();
-}
+// Animated ember particles (canvas, no assets).
+const cv=document.getElementById("bg"),ctx=cv.getContext("2d");let W,H,parts=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+addEventListener("resize",resize);resize();
+for(let i=0;i<90;i++)parts.push({x:Math.random()*2000,y:Math.random()*1200,r:1+Math.random()*2.6,s:.25+Math.random()*.9,o:.25+Math.random()*.65});
+(function loop(){
+  const g=ctx.createRadialGradient(W/2,H*.28,60,W/2,H*.4,Math.max(W,H));
+  g.addColorStop(0,"#3d1c58");g.addColorStop(.55,"#1d0a30");g.addColorStop(1,"#0d0416");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const p of parts){p.y-=p.s;p.x+=Math.sin(p.y*.02)*.4;if(p.y<-6){p.y=H+6;p.x=Math.random()*W;}
+    ctx.beginPath();ctx.arc(p.x%W,p.y,p.r,0,7);ctx.fillStyle=`rgba(255,${140+Math.floor(p.o*80)},60,${p.o})`;ctx.fill();}
+  requestAnimationFrame(loop);
+})();
+const shot=new URLSearchParams(location.search).get("shot");
+if(shot==="game"||shot==="win"||shot==="draft"||shot==="boss"){
+  startCampaign();
+  if(shot==="game"){S.me.hand=[DRAFT_POOL[0],BASE_DECK[0],DRAFT_POOL[4],BASE_DECK[3],DRAFT_POOL[5]];S.me.energy=4;S.foe.burn=2;S.combo=2;S.log="You play Ember Slash: deals 6 damage. Combo is primed — one more card ignites bonus ember damage!";render();}
+  if(shot==="draft"){S.foe.hp=0;S.wins=1;S.over="draft";render();}
+  if(shot==="boss"){S.stage=2;S.wins=2;startDuel();S.foe.hp=30;S.phase=2;S.me.burn=2;S.log="🐉 PHASE 2: the Dragon ignites you (2 Burn) and attacks harder!";render();}
+  if(shot==="win"){S.stage=2;S.wins=3;S.bestCombo=5;S.relics=["💥 Pyre Bolt","🦅 Phoenix Rebirth"];S.over="champion";render();}
+}else render();
 </script>
 </body>
 </html>
